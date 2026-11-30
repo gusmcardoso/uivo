@@ -37,7 +37,14 @@ COPY package.json ./
 COPY src/server ./src/server
 COPY src/shared ./src/shared
 COPY --from=build /app/dist/web ./dist/web
-RUN mkdir -p /data && chown node:node /data
+# Correções de segurança do Debian e sem npm/corepack na imagem final (só o node roda aqui):
+# menos superfície de ataque e nenhum alerta de CVE vindo de ferramentas que não são usadas.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+ && mkdir -p /data && chown node:node /data
 
 USER node
 EXPOSE 3000
