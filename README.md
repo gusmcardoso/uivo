@@ -1,10 +1,9 @@
 <div align="center">
 
-# Uivo
+<h1><img src="docs/img/banner.webp" alt="Uivo: seu site está no ar de verdade? Um lobo uiva para o vale à noite, e o som segue até a única luz vermelha entre as verdes." width="100%"></h1>
 
-**Seu site está no ar de verdade?**
-
-Monitor de saúde de sites, self-hosted e open source. Vai além do uptime: auditoria de segurança diária, detecção de adulteração, SSL e vencimento de domínio (inclusive `.com.br` no Registro.br), com uma nota de saúde de 0 a 100 e alertas no Telegram.
+Monitor de saúde de sites, self-hosted e open source.<br>
+Avisa quando o site cai, quando há sinal de invasão e quando o SSL ou o domínio vai vencer.
 
 [![CI/CD](https://github.com/gusmcardoso/uivo/actions/workflows/ci.yml/badge.svg)](https://github.com/gusmcardoso/uivo/actions/workflows/ci.yml)
 [![Licença: AGPL-3.0](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-10b981)](LICENSE)
@@ -28,6 +27,19 @@ Monitor de saúde de sites, self-hosted e open source. Vai além do uptime: audi
 Monitores tradicionais perguntam só *"o servidor respondeu?"*. O problema de quem mantém sites de clientes costuma ser outro: o site responde 200, mas a página está em branco, o SSL vence semana que vem ou o domínio expira sem ninguém perceber. O Uivo responde **"o site está saudável, seguro e funcionando para o cliente?"**: o Uptime Kuma diz se o servidor respondeu; o Uivo também diz se o `.env` vazou, se apareceu um script estranho na página ou se o certificado vence semana que vem.
 
 ### O que o Uivo faz
+
+| | |
+| --- | --- |
+| **Quedas de verdade** | Só avisa depois de 2 falhas seguidas e reconhece firewall anti-bot, sem alarme falso |
+| **Auditoria de segurança** | Todo dia procura `.env`, `.git` e backups expostos, e diz como corrigir |
+| **Detecção de adulteração** | Script estranho ou sinal de invasão na página vira alerta |
+| **SSL e domínio** | Avisa antes de vencer, inclusive `.com.br` direto no Registro.br |
+| **Relatório mensal em PDF** | Em português claro, pronto para mandar ao cliente |
+
+Tudo isso vira uma **nota de saúde de 0 a 100** por site, com alertas no Telegram.
+
+<details>
+<summary><b>Ver todos os recursos</b></summary>
 
 | Recurso | Detalhe |
 | --- | --- |
@@ -54,6 +66,35 @@ Monitores tradicionais perguntam só *"o servidor respondeu?"*. O problema de qu
 | **Relatório mensal em PDF** | Feito para quem não é da área: veredito em uma frase, situação de cada site em semáforo, disponibilidade e velocidade dia a dia, horários mais lentos, quedas explicadas em português claro, o que pedir ao desenvolvedor, comparação com o mês anterior e glossário. Gerado no servidor, sem navegador |
 | Página de status pública | `/status`, só com os sites marcados como públicos: estado atual e barras de 90 dias (v0.1.1) |
 | Métricas Prometheus | `/metrics` protegido por token, pronto para o Grafana (v0.1.1) |
+
+</details>
+
+### Rodando com Docker
+
+```bash
+curl -O https://raw.githubusercontent.com/gusmcardoso/uivo/main/compose.yml
+curl -o .env https://raw.githubusercontent.com/gusmcardoso/uivo/main/.env.example
+# edite o .env: AUTH_SECRET (obrigatório) e, se quiser alertas, o Telegram
+docker compose up -d
+```
+
+Abra `http://localhost:3000` e crie a conta de administrador no primeiro acesso. A imagem é publicada para **amd64 e arm64**, então roda também em Raspberry Pi e nas VMs ARM gratuitas da Oracle Cloud.
+
+<details>
+<summary><b>Variáveis de ambiente</b></summary>
+
+| Variável | Obrigatória | Descrição |
+| --- | --- | --- |
+| `AUTH_SECRET` | sim | Assina o cookie de sessão (mín. 16 caracteres) |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | não | Alertas no Telegram (sem eles, os alertas vão para o log) |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | não | Cria o admin na subida, em vez do cadastro pelo painel |
+| `RETENTION_DAYS` | não | Dias de histórico de checagens (padrão 90) |
+| `CHECK_CONCURRENCY` | não | Checagens simultâneas (padrão 10) |
+| `STATUS_PAGE_TITLE` | não | Título da página de status pública (padrão "Status dos serviços") |
+| `METRICS_TOKEN` | não | Habilita o `/metrics` para o Prometheus (sem ele, o endpoint fica desligado) |
+| `VERCEL_TOKEN` | não | Token da Vercel para a aba **Visitantes**; em cada site, informe o projeto como `projeto` ou `time/projeto` (o Web Analytics precisa estar ligado no projeto) |
+
+</details>
 
 ### Selo "monitorado com uivo"
 
@@ -85,28 +126,6 @@ Na página do site, aba **Selo**: escolha a versão (fundo escuro ou claro) e co
 | ![Tela de login](docs/img/login.webp) | ![Formulário de site](docs/img/formulario.webp) |
 
 As imagens usam dados fictícios de uma instância de demonstração.
-
-### Rodando com Docker
-
-```bash
-curl -O https://raw.githubusercontent.com/gusmcardoso/uivo/main/compose.yml
-curl -o .env https://raw.githubusercontent.com/gusmcardoso/uivo/main/.env.example
-# edite o .env: AUTH_SECRET (obrigatório) e, se quiser alertas, o Telegram
-docker compose up -d
-```
-
-Abra `http://localhost:3000` e crie a conta de administrador no primeiro acesso. A imagem é publicada para **amd64 e arm64**, então roda também em Raspberry Pi e nas VMs ARM gratuitas da Oracle Cloud.
-
-| Variável | Obrigatória | Descrição |
-| --- | --- | --- |
-| `AUTH_SECRET` | sim | Assina o cookie de sessão (mín. 16 caracteres) |
-| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | não | Alertas no Telegram (sem eles, os alertas vão para o log) |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | não | Cria o admin na subida, em vez do cadastro pelo painel |
-| `RETENTION_DAYS` | não | Dias de histórico de checagens (padrão 90) |
-| `CHECK_CONCURRENCY` | não | Checagens simultâneas (padrão 10) |
-| `STATUS_PAGE_TITLE` | não | Título da página de status pública (padrão "Status dos serviços") |
-| `METRICS_TOKEN` | não | Habilita o `/metrics` para o Prometheus (sem ele, o endpoint fica desligado) |
-| `VERCEL_TOKEN` | não | Token da Vercel para a aba **Visitantes**; em cada site, informe o projeto como `projeto` ou `time/projeto` (o Web Analytics precisa estar ligado no projeto) |
 
 ### Sites atrás de firewall (desafio anti-bot)
 
@@ -236,10 +255,16 @@ npm run lint && npm run typecheck
 
 ### Roadmap
 
-- [x] **v0.1.0**: HTTP, SSL, domínio, incidentes, painel, alertas no Telegram
-- [x] **v0.1.1**: página de status pública e `/metrics` para Prometheus/Grafana
-- [x] **v0.1.2**: auditoria de segurança, detecção de adulteração, nota de saúde e eventos para o Loki
-- [x] **v0.1.3**: tempo por etapa (DNS, conexão, TLS, servidor, download), percentis e diagnóstico
+- [ ] Descoberta automática de sites pelo Traefik e por labels do Docker
+- [ ] Alerta no WhatsApp (opcional)
+- [ ] Regressão visual (print diário comparado com o anterior)
+- [ ] Navegador de verdade: erros de JavaScript, recursos quebrados e teste sintético (botão do WhatsApp, formulário)
+- [ ] Envio automático do relatório todo dia 1 (Telegram/e-mail)
+- [ ] Painel em inglês
+
+<details>
+<summary><b>Já entregue</b></summary>
+
 - [x] **v0.2.3**: busca e filtros na lista (situação, cliente, ordem e agrupamento), destaque do que é crítico, visitantes por dia e por mês do Web Analytics da Vercel, textos com mais contraste
 - [x] **v0.2.2**: avisos no painel (popup e sino), ordenar por situação, agrupar por cliente, selo com "100%"
 - [x] **v0.2.1**: painel em estilo terminal com fundo de pixels, o que pede atenção e as últimas 24 h de cada site, página própria por site, selo "monitorado com uivo", aba Segurança e relatório em PDF refeitos
@@ -251,12 +276,12 @@ npm run lint && npm run typecheck
 - [x] **v0.1.6**: `scripts/observability.sh` (check, init, up, status, down, logs) com testes e ShellCheck no CI
 - [x] **v0.1.5**: sites atrás de firewall: detecção de desafio anti-bot, verificação em camadas e cabeçalhos de liberação
 - [x] **v0.1.4**: perfil de observabilidade (Prometheus, Grafana, Loki, Alloy, node_exporter, cAdvisor) com dashboards prontos e testados no CI
-- [ ] Descoberta automática de sites pelo Traefik e por labels do Docker
-- [ ] Alerta no WhatsApp (opcional)
-- [ ] Regressão visual (print diário comparado com o anterior)
-- [ ] Navegador de verdade: erros de JavaScript, recursos quebrados e teste sintético (botão do WhatsApp, formulário)
-- [ ] Envio automático do relatório todo dia 1 (Telegram/e-mail)
-- [ ] Painel em inglês
+- [x] **v0.1.3**: tempo por etapa (DNS, conexão, TLS, servidor, download), percentis e diagnóstico
+- [x] **v0.1.2**: auditoria de segurança, detecção de adulteração, nota de saúde e eventos para o Loki
+- [x] **v0.1.1**: página de status pública e `/metrics` para Prometheus/Grafana
+- [x] **v0.1.0**: HTTP, SSL, domínio, incidentes, painel, alertas no Telegram
+
+</details>
 
 ---
 
@@ -267,7 +292,7 @@ npm run lint && npm run typecheck
 - **Quick start:** grab `compose.yml` and `.env.example`, set `AUTH_SECRET`, run `docker compose up -d`, then open `http://localhost:3000` and create the admin account.
 - **Images:** multi-arch (`amd64`, `arm64`) on `ghcr.io/gusmcardoso/uivo`.
 - **Stack:** Node 24 + TypeScript + Fastify, built-in `node:sqlite`, React + Vite + Tailwind.
-- **Status:** v0.1.5 (development): uptime (with anti-bot challenge detection and layered verification for sites behind Vercel/Cloudflare firewalls), SSL and domain expiry, security audit with health score, per-phase timing, public status page, Prometheus metrics and a one-command observability profile (Grafana, Loki, Alloy, node_exporter, cAdvisor).
+- **Status:** v0.2.3 (development): uptime (with anti-bot challenge detection and layered verification for sites behind Vercel/Cloudflare firewalls), SSL and domain expiry, security audit with health score, per-phase timing, public status page, Prometheus metrics and a one-command observability profile (Grafana, Loki, Alloy, node_exporter, cAdvisor).
 
 Licensed under **AGPL-3.0**: free to use, modify and self-host; if you offer a modified version as a network service, you must publish its source.
 
@@ -277,7 +302,7 @@ Licensed under **AGPL-3.0**: free to use, modify and self-host; if you offer a m
 
 <div align="center">
 
-Desenvolvido por **Gustavo Martins** · Analista de Sistemas · Fullstack & DevOps
+Desenvolvido por **Gustavo Martins** · Desenvolvedor Backend PHP
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/gustavomartinsc)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/gusmcardoso)
